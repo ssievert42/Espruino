@@ -125,6 +125,28 @@ JsVar *bleAddrToStr(ble_gap_addr_t addr) {
       addr.addr[0], typeStr);
 }
 
+JsVar *bleIrkToStr(ble_gap_irk_t irk) {
+  char buf[16 * 3] = {0};
+  memset(buf, '0', sizeof(buf) - 1);
+  for (uint32_t i=0; i<16; i++) {
+    if (i != 0) {
+      buf[i * 3 - 1] = ':';
+    }
+    snprintf(&buf[i*3], 3, "%02x", irk.irk[15-i]);
+  }
+  return jsvNewFromString(buf);
+}
+
+bool bleVarToIrk(JsVar *irkVar, ble_gap_irk_t *irk) {
+  if (!jsvIsString(irkVar)) return false;
+  for (uint32_t i=0; i<15; i++) {
+    if (jsvGetCharInString(irkVar, (i + 1) * 3 - 1)!=':') return false;
+  }
+  for (int i=0;i<16;i++)
+    irk->irk[15-i] = (chtod(jsvGetCharInString(irkVar, i*3))<<4) | chtod(jsvGetCharInString(irkVar, (i*3)+1));
+  return true;
+}
+
 /** Convert a JsVar to a UUID - 0 if handled, a string showing the error if not
  * Converts:
  *   Integers -> 16 bit BLE UUID

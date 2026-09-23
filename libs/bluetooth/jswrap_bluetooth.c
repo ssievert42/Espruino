@@ -997,6 +997,79 @@ JsVar *jswrap_ble_resolveAddress(JsVar *address) {
 /*JSON{
     "type" : "staticmethod",
     "class" : "NRF",
+    "name" : "getIrk",
+    "#if" : "defined(NRF52_SERIES)",
+    "generate" : "jswrap_ble_getIrk",
+    "params" : [
+      ["address" ,"JsVar", "The bonded peer's real address"]
+    ],
+    "return": ["JsVar", "The bonded peer's IRK, or `undefined` if the peer is unknown."]
+}
+Try to get a **bonded** peer's identity resolving key (IRK) from that peer's real MAC address (not the random one).
+*/
+JsVar *jswrap_ble_getIrk(JsVar *address) {
+#if defined(NRF52_SERIES) && PEER_MANAGER_ENABLED==1
+  return jsble_getIrk(address);
+#else
+  jsExceptionHere(JSET_ERROR, "Not implemented");
+  return 0;
+#endif
+}
+
+/*JSON{
+    "type" : "staticmethod",
+    "class" : "NRF",
+    "name" : "getKnownPeers",
+    "#if" : "defined(NRF52_SERIES)",
+    "generate" : "jswrap_ble_getKnownPeers",
+    "return": ["JsVar", "An array of all bonded peer's MAC addresses"]
+}
+Get a list of MAC addresses of all bonded peers.
+
+May be used with `NRF.getIrk(address)` to export saved identity resolving keys (IRK).
+*/
+JsVar *jswrap_ble_getKnownPeers() {
+#if defined(NRF52_SERIES) && PEER_MANAGER_ENABLED==1
+  return jsble_getKnownPeers();
+#else
+  jsExceptionHere(JSET_ERROR, "Not implemented");
+  return 0;
+#endif
+}
+
+/*JSON{
+    "type" : "staticmethod",
+    "class" : "NRF",
+    "name" : "matchRandomAddress",
+    "#if" : "defined(NRF52_SERIES)",
+    "generate" : "jswrap_ble_matchRandomAddress",
+    "params" : [
+      ["randomAddress" ,"JsVar", "The address to check."],
+      ["irk" ,"JsVar", "The IRK to check against."]
+    ],
+    "return": ["bool", "True if the address was likely generated with the given IRK, false otherwise or on error."]
+}
+Try to match a random resolvable address to an identity resolving key (IRK).
+
+This is the manual version of `NRF.resolveAddress()`, where you've got to supply the IRK yourself.
+
+You can get IRKs of bonded peers from `NRF.getIrk(address)`
+and a list of bonded peers from `NRF.getKnownPeers()`.
+
+This will also return false if the given address or IRK format is invalid.
+*/
+bool jswrap_ble_matchRandomAddress(JsVar *randomAddress, JsVar *irk) {
+#if defined(NRF52_SERIES) && PEER_MANAGER_ENABLED==1
+  return jsble_matchRandomAddress(randomAddress, irk);
+#else
+  jsExceptionHere(JSET_ERROR, "Not implemented");
+  return false;
+#endif
+}
+
+/*JSON{
+    "type" : "staticmethod",
+    "class" : "NRF",
     "name" : "getBattery",
     "generate" : "jswrap_ble_getBattery",
     "return" : ["float", "Battery level in volts" ]

@@ -3748,6 +3748,64 @@ JsVar *jsble_resolveAddress(JsVar *address) {
 }
 #endif // PEER_MANAGER_ENABLED
 
+#if PEER_MANAGER_ENABLED
+JsVar *jsble_getIrk(JsVar *address) {
+  ble_gap_addr_t addr;
+  if (bleVarToAddr(address, &addr)) {
+    if (addr.addr_type == BLE_GAP_ADDR_TYPE_PUBLIC) {
+
+    }
+    pm_peer_data_bonding_t peer_data_bonding;
+    memset(&peer_data_bonding, 0, sizeof(peer_data_bonding));
+    pm_peer_id_t peer_id = PM_PEER_ID_INVALID;
+    while ((peer_id = pm_next_peer_id_get(peer_id)) != PM_PEER_ID_INVALID) {
+      if (pm_peer_data_bonding_load(peer_id, &peer_data_bonding) == NRF_SUCCESS) {
+        bool addressMatch = true;
+        for (uint32_t i=0; i<6; i++) {
+          if (peer_data_bonding.peer_ble_id.id_addr_info.addr[i] != addr.addr[i]) {
+            addressMatch = false;
+            break;
+          }
+        }
+        if (addressMatch) {
+          return bleIrkToStr(peer_data_bonding.peer_ble_id.id_info);
+        }
+      }
+    }
+  }
+  return 0;
+}
+#endif
+
+#if PEER_MANAGER_ENABLED
+JsVar *jsble_getKnownPeers() {
+  pm_peer_data_bonding_t peer_data_bonding;
+  memset(&peer_data_bonding, 0, sizeof(peer_data_bonding));
+  pm_peer_id_t peer_id = PM_PEER_ID_INVALID;
+  JsVar *knownPeers = jsvNewEmptyArray();
+  while ((peer_id = pm_next_peer_id_get(peer_id)) != PM_PEER_ID_INVALID) {
+    if (pm_peer_data_bonding_load(peer_id, &peer_data_bonding) == NRF_SUCCESS) {
+      jsvArrayPushAndUnLock(knownPeers, bleAddrToStr(peer_data_bonding.peer_ble_id.id_addr_info));
+    }
+  }
+  return knownPeers;
+}
+#endif
+
+#if PEER_MANAGER_ENABLED
+bool jsble_matchRandomAddress(JsVar *randomAddress, JsVar *irkVar) {
+  ble_gap_addr_t randomAddr;
+  if (!bleVarToAddr(randomAddress, &randomAddr)) return false;
+  ble_gap_irk_t irk;
+  if (!bleVarToIrk(irkVar, &irk)) return false;
+  // address match?
+  if (im_address_resolve(&randomAddr, &irk)) {
+    return true;
+  }
+  return false;
+}
+#endif
+
 #if PEER_MANAGER_ENABLED && ESPR_BLE_PRIVATE_ADDRESS_SUPPORT
 JsVar *jsble_getPrivacy() {
   pm_privacy_params_t privacy;

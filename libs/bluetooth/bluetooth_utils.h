@@ -79,6 +79,10 @@ const char *bleVarToUUIDAndUnLock(ble_uuid_t *uuid, JsVar *v);
 bool bleVarToPrivacy(JsVar *options, pm_privacy_params_t *privacy);
 JsVar *blePrivacyToVar(pm_privacy_params_t *privacy);
 #endif // PEER_MANAGER_ENABLED && ESPR_BLE_PRIVATE_ADDRESS_SUPPORT
+#if PEER_MANAGER_ENABLED
+JsVar *bleIrkToStr(ble_gap_irk_t irk);
+bool bleVarToIrk(JsVar *irkVar, ble_gap_irk_t *irk);
+#endif
 
 /// Queue an event on the 'NRF' object. Also calls jshHadEvent()
 void bleQueueEventAndUnLock(const char *name, JsVar *data);

@@ -99,6 +99,9 @@ JsVar *jswrap_ble_getAddress(bool current);
 void jswrap_ble_setAddress(JsVar *address);
 JsVar *jswrap_ble_getAdvertisingName();
 JsVar *jswrap_ble_resolveAddress(JsVar *address);
+JsVar *jswrap_ble_getIrk(JsVar *address);
+JsVar *jswrap_ble_getKnownPeers();
+bool jswrap_ble_matchRandomAddress(JsVar *randomAddress, JsVar *irk);
 
 /// Used by bluetooth.c internally when it needs to set up advertising at first
 JsVar *jswrap_ble_getCurrentAdvertisingData();

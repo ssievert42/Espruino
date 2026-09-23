@@ -398,6 +398,9 @@ void jsble_central_eraseBonds(bool hard);
 void jsble_central_setWhitelist(bool whitelist);
 /// Try to resolve a bonded peer's address from a random private resolvable address
 JsVar *jsble_resolveAddress(JsVar *address);
+JsVar *jsble_getIrk(JsVar *address);
+JsVar *jsble_getKnownPeers();
+bool jsble_matchRandomAddress(JsVar *randomAddress, JsVar *irk);
 #ifdef ESPR_BLE_PRIVATE_ADDRESS_SUPPORT
 JsVar *jsble_getPrivacy();
 void jsble_setPrivacy(JsVar *options);
